@@ -1,6 +1,6 @@
 # Reflection Brief — Harness Engineering Capstone
 
-**Name:**
+**Name:** Henrijs Verlis
 **Date:** Nov 30, 2026
 
 **Environment**
