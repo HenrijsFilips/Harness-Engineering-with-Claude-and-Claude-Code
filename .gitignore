@@ -1,0 +1,28 @@
+# Environment files
+.bash_history
+.bashrc
+.cache/
+.config/
+.local/
+.npm/
+.ssh/
+.voc/
+.claude/
+.claude.json
+.claude.json.backup
+.dbclient/
+.gitconfig
+
+# Node
+node_modules/
+npm-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

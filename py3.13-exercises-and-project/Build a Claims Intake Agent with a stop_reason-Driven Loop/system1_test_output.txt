@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0 -- /voc/data/py313-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /voc/work/py3.13-exercises-and-project/Build a Claims Intake Agent with a stop_reason-Driven Loop
+plugins: anyio-4.16.0
+collecting ... ERROR: file or directory not found: tests/
+
+collected 0 items
+
+============================ no tests ran in 0.23s =============================
