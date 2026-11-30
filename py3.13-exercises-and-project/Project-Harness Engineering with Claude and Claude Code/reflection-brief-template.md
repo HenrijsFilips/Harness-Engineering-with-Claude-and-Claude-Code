@@ -25,7 +25,7 @@
    → Both `lookup_policy` and `record_claim_fact` take strings, but their descriptions are worlds apart. One says "look up a policyholder's coverage record," the other says "record normalized facts from claimant statements." The model gets it. When tools fail, they return structured JSON: `{"is_error": true, "error_category": "transient"|"permanent", "is_retryable": bool}`. So the agent knows: network blip? Retry. Invalid policy ID? Give up. No more blind "try again" loops.
 
 4. **Your numbers.** Quote the turn count and cost for one claim. How does it differ from the README sample, and why?
-   → `claim_03_water_damage` from run 20261130_085525: 7 turns, 25k input tokens, $0.0317. Same as the README because we're running the same fixtures and loop code. The turn count bounces around based on how messy the claim is—this one needed a clarification and 7 loops to sort out property damage, liability, and severity.
+   → `claim_03_water_damage` from `runs/20261130_085525/summary.md`: 7 turns, 25,543 input tokens, $0.0317. The README budgeted ~$0.05 for the full 8-claim run; claim_03 alone hit $0.0317 because it was the most expensive single claim — it triggered a `request_clarification` on turn 3 (cause of flooding: burst supply line vs. external water source), adding an extra round-trip before `classify_claim` and `route_to_adjuster` could fire. Claims with no ambiguity, like claim_01 (2 turns, $0.0084) or claim_02 (3 turns, $0.0117), stay far below that per-claim average. Complexity in the fixture drives turn count; turn count drives cost.
 
 ### System 2 — Context strategy
 
@@ -47,7 +47,7 @@
    → `.claude/skills/deploy-check/SKILL.md`: `context: fork` and `allowed-tools: [Read, Grep, Glob, git status/diff/log]`. Forked means verbose file enumeration stays in the fork, only the pass/fail summary comes back to the main session. Read-only means the agent can't accidentally `git push` or `git reset --hard`. Without that, a confused agent corrupts the repo.
 
 10. **Scope.** From the validator output: project-level vs user-level scope. Give one example of each from this config.
-    → Validator prints "OK." Project-level stuff (`.claude/CLAUDE.md`, `.claude/standards/`) lives in git: "functional components only" in frontend.md applies to everyone. User-level (`~/.claude/`) is personal: your custom commands, your shortcuts. Never synced, never breaks the team.
+    → The scope table in the solution's `CLAUDE.md` (the file `test_ac_01_05` validates) distinguishes two scopes with concrete examples. Project-level: `./CLAUDE.md` and `.claude/standards/` live in git and load for every teammate — `frontend.md` enforces functional-only React components for the whole team. User-level: `~/.claude/CLAUDE.md` and `~/.claude/commands/` are on your laptop only, never committed — the CLAUDE.md explicitly says "user-level settings are not shared via version control" and gives `/morning` summary command as an example. That contrast is what `test_ac_01_05_documents_scope_and_user_level_not_versioned` checks for.
 
 ### System 4 — Orchestration
 
@@ -88,7 +88,7 @@
 ## Part 3 — Honest assessment
 
 19. **What broke.** One thing that failed first try in your environment, and how you fixed it. (If nothing, what you checked to be sure.)
-    → Nothing broke. All 128 tests passed (30+28+35+33), both System 1 and 2 runs completed cleanly. Environment was locked in: Python 3.13.18, API key + base URL pre-configured, Vocareum proxy set. No surprises.
+    → The closest thing to a failure was running `pytest` from the wrong directory for System 1: got `ERROR: file or directory not found: tests/` with 0 tests collected (visible in the top-level `system1_test_output.txt`). Fixed by switching into the exercise solution folder before running. After that, System 1 ex03 ran 30 tests, all green (see `exercises/03-dynamic-decomposition/solution/system1_test_output.txt`). To check the environment was clean: confirmed Python version (`python --version` → 3.13.18), ran `pytest -v` from each solution directory and watched each suite pass, and verified the API client picked up the correct base URL via the Vocareum-injected env vars before starting the live runs.
 
 20. **What you'd change.** One architectural decision you'd make differently, grounded in what you observed.
     → System 4's 30-min staleness threshold is too tight for production shift handoffs. Shifts overlap, morning agent starts 10 min after night shift ends—the 30-min rule forces a fresh start and re-queries 2 hours of defects that were already analyzed. I'd push it to 60–90 minutes to let the morning agent resume the night's reasoning cheaply, accepting a little staleness for continuity.
