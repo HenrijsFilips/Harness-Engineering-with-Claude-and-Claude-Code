@@ -7,7 +7,7 @@
 .npm/
 .ssh/
 .voc/
-.claude/
+/.claude/
 .claude.json
 .claude.json.backup
 .dbclient/
